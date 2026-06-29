@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Git Cheat Sheet</title>
+<style>
+  :root {
+    --accent: #f05033;
+    --dark: #1a1a2e;
+    --green: #1b5e20;
+    --blue: #0d47a1;
+    --orange: #e65100;
+    --purple: #4a148c;
+    --bg: #f4f4f4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.5px; background: var(--bg); color: #111; }
+
+  .page { max-width: 1200px; margin: 0 auto; padding: 10px; }
+
+  header { background: var(--dark); color: white; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; border-radius: 6px 6px 0 0; margin-bottom: 0; }
+  header h1 { font-size: 22px; font-family: Arial, sans-serif; font-weight: 900; letter-spacing: 3px; }
+  header h1 span { color: var(--accent); }
+  header p { font-size: 10px; opacity: 0.7; font-family: Arial, sans-serif; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; background: white; border: 1px solid #ddd; border-top: none; border-radius: 0 0 6px 6px; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+
+  .block { background: white; border: 1px solid #ddd; border-radius: 4px; overflow: hidden; }
+  .block-header { padding: 4px 8px; font-family: Arial, sans-serif; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: white; }
+  .bh-red { background: var(--accent); }
+  .bh-green { background: var(--green); }
+  .bh-blue { background: var(--blue); }
+  .bh-orange { background: var(--orange); }
+  .bh-purple { background: var(--purple); }
+  .bh-dark { background: #333; }
+  .bh-teal { background: #00695c; }
+  .bh-brown { background: #4e342e; }
+
+  .block-body { padding: 6px 8px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  tr { border-bottom: 1px solid #f0f0f0; }
+  tr:last-child { border-bottom: none; }
+  td { padding: 2.5px 3px; vertical-align: top; line-height: 1.4; }
+  td:first-child { color: #c0392b; white-space: nowrap; padding-right: 6px; min-width: 0; }
+  td:last-child { color: #444; font-family: Arial, sans-serif; font-size: 9.5px; }
+
+  .tag { display: inline-block; font-size: 8px; font-weight: 700; padding: 0px 4px; border-radius: 3px; vertical-align: middle; margin-left: 3px; font-family: Arial; }
+  .tag-danger { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+  .tag-safe { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .tag-local { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+
+  .note { font-family: Arial, sans-serif; font-size: 9px; color: #666; background: #fffde7; border-left: 3px solid #f9a825; padding: 3px 6px; margin-top: 4px; line-height: 1.4; }
+  .note.red { background: #ffebee; border-left-color: #c62828; }
+
+  .scenario-block { background: #f8f8f8; border-radius: 3px; padding: 4px 6px; margin-bottom: 4px; border-left: 3px solid var(--accent); }
+  .scenario-block .title { font-family: Arial, sans-serif; font-size: 9px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+  .scenario-block code { color: #0d47a1; font-size: 9.5px; display: block; line-height: 1.5; white-space: pre; }
+  .scenario-block .cm { color: #888; }
+
+  .flow-row { display: flex; align-items: stretch; gap: 0; margin: 4px 0; }
+  .flow-box { flex: 1; background: #e8eaf6; border: 1px solid #9fa8da; padding: 4px 5px; text-align: center; font-family: Arial; font-size: 9px; font-weight: 700; color: #283593; border-radius: 3px 0 0 3px; }
+  .flow-box + .flow-arrow { border-radius: 0; }
+  .flow-box:last-child { border-radius: 0 3px 3px 0; }
+  .flow-arrow { display: flex; align-items: center; padding: 0 3px; color: #999; font-size: 13px; background: white; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; }
+
+  @media print {
+    body { background: white; }
+    .page { padding: 0; max-width: 100%; }
+    header { border-radius: 0; }
+    .grid { border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div>
+    <h1><span>git</span> CHEAT SHEET</h1>
+    <p>Quick Reference — All Commands, Workflows &amp; Key Concepts</p>
+  </div>
+  <div style="text-align:right; font-family:Arial; font-size:9.5px; opacity:0.8">
+    <div style="margin-bottom:2px">Working Dir → Staging → Local Repo → Remote</div>
+    <div>git add → git commit → git push</div>
+  </div>
+</header>
+
+<div class="grid">
+
+<!-- COL 1 -->
+<div class="col">
+
+  <div class="block">
+    <div class="block-header bh-red">⚙ Config &amp; Setup</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git config --global user.name "Name"</td><td>Set name</td></tr>
+        <tr><td>git config --global user.email "e@x"</td><td>Set email</td></tr>
+        <tr><td>git config --global core.editor nano</td><td>Default editor</td></tr>
+        <tr><td>git config --list</td><td>List all settings</td></tr>
+        <tr><td>git init</td><td>Init new repo</td></tr>
+        <tr><td>git clone &lt;url&gt;</td><td>Clone remote repo</td></tr>
+        <tr><td>rm -dfr .git</td><td>Remove Git tracking</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-blue">📁 Stage &amp; Commit</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git status</td><td>File states</td></tr>
+        <tr><td>git add file.txt</td><td>Stage file</td></tr>
+        <tr><td>git add .</td><td>Stage all changes</td></tr>
+        <tr><td>git commit -m "msg"</td><td>Commit staged</td></tr>
+        <tr><td>git commit -a -m "msg"</td><td>Stage + commit tracked</td></tr>
+        <tr><td>git commit --amend</td><td>Edit last commit</td></tr>
+        <tr><td>git commit --amend -m "new"</td><td>Change message</td></tr>
+        <tr><td>git commit --amend --no-edit</td><td>Add to last commit</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-teal">🔍 View History &amp; Diff</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git log</td><td>Full history</td></tr>
+        <tr><td>git log --oneline</td><td>Compact view</td></tr>
+        <tr><td>git log --graph --oneline --all</td><td>Visual graph</td></tr>
+        <tr><td>git show</td><td>Last commit details</td></tr>
+        <tr><td>git show &lt;id&gt;</td><td>Specific commit</td></tr>
+        <tr><td>git show HEAD~1</td><td>Previous commit</td></tr>
+        <tr><td>git diff</td><td>Unstaged changes</td></tr>
+        <tr><td>git diff --staged</td><td>Staged changes</td></tr>
+        <tr><td>git diff HEAD</td><td>All since last commit</td></tr>
+        <tr><td>git diff &lt;c1&gt; &lt;c2&gt;</td><td>Between commits</td></tr>
+        <tr><td>git diff branchA..branchB</td><td>Branch diff</td></tr>
+        <tr><td>git diff main...feature</td><td>Branch-only changes</td></tr>
+        <tr><td>git diff -w</td><td>Ignore whitespace</td></tr>
+        <tr><td>git diff --name-only</td><td>Changed files only</td></tr>
+        <tr><td>git diff --word-diff</td><td>Word-level diff</td></tr>
+        <tr><td>git diff -M</td><td>Detect renames</td></tr>
+        <tr><td>git blame file.py</td><td>Who changed each line</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- COL 2 -->
+<div class="col">
+
+  <div class="block">
+    <div class="block-header bh-purple">🌿 Branches</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git branch</td><td>List branches</td></tr>
+        <tr><td>git branch -v</td><td>With last commit</td></tr>
+        <tr><td>git branch &lt;name&gt;</td><td>Create branch</td></tr>
+        <tr><td>git branch -d &lt;b&gt;</td><td>Delete merged</td></tr>
+        <tr><td>git branch -D &lt;b&gt;</td><td>Force delete <span class="tag tag-danger">!</span></td></tr>
+        <tr><td>git branch -M main</td><td>Rename to main</td></tr>
+        <tr><td colspan="2" style="padding-top:5px;padding-bottom:2px;font-family:Arial;font-size:9px;font-weight:700;color:#666">— Switch —</td></tr>
+        <tr><td>git switch &lt;branch&gt;</td><td>Switch (modern)</td></tr>
+        <tr><td>git switch -c &lt;new&gt;</td><td>Create &amp; switch</td></tr>
+        <tr><td>git checkout &lt;branch&gt;</td><td>Switch (old)</td></tr>
+        <tr><td>git checkout -b &lt;new&gt;</td><td>Create &amp; switch (old)</td></tr>
+        <tr><td>git checkout -</td><td>Previous branch</td></tr>
+        <tr><td colspan="2" style="padding-top:5px;padding-bottom:2px;font-family:Arial;font-size:9px;font-weight:700;color:#666">— Merge / Rebase —</td></tr>
+        <tr><td>git merge &lt;branch&gt;</td><td>Merge into current</td></tr>
+        <tr><td>git merge --no-ff &lt;b&gt;</td><td>Always merge commit</td></tr>
+        <tr><td>git rebase &lt;branch&gt;</td><td>Replay on top of</td></tr>
+        <tr><td>git rebase -i HEAD~n</td><td>Interactive rebase</td></tr>
+        <tr><td>git rebase --continue</td><td>After conflict</td></tr>
+        <tr><td>git rebase --abort</td><td>Cancel rebase</td></tr>
+        <tr><td>git cherry-pick &lt;id&gt;</td><td>Apply one commit</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-orange">🔖 Tags</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git tag -a v1.0 -m "msg"</td><td>Annotated tag</td></tr>
+        <tr><td>git push origin v1.0</td><td>Push tag</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-dark">🗂 Files &amp; .gitignore</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git mv old.txt new.txt</td><td>Rename/move</td></tr>
+        <tr><td>git rm filename</td><td>Remove from dir+stage</td></tr>
+        <tr><td>git rm --cached file</td><td>Untrack, keep locally</td></tr>
+        <tr><td>git rm -r --cached .</td><td>Untrack all files</td></tr>
+        <tr><td>touch folder/.gitkeep</td><td>Track empty folder</td></tr>
+      </table>
+      <div class="note" style="margin-top:5px">
+        <strong>.gitignore patterns:</strong> .DS_Store · .vscode/ · node_modules/ · *.todo.md · authentication.js<br>
+        Global: <span style="color:#c0392b">git config --global core.excludesFile ~/.gitignore_global</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- COL 3 -->
+<div class="col">
+
+  <div class="block">
+    <div class="block-header bh-red">☁ Remote Repos</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git remote -v</td><td>List remotes</td></tr>
+        <tr><td>git remote show origin</td><td>Detailed info</td></tr>
+        <tr><td>git remote add origin &lt;url&gt;</td><td>Add remote</td></tr>
+        <tr><td>git remote update</td><td>Fetch all + prune</td></tr>
+        <tr><td>git fetch</td><td>Download, don't apply</td></tr>
+        <tr><td>git fetch --all</td><td>Fetch all remotes</td></tr>
+        <tr><td>git fetch --all -v</td><td>Verbose fetch</td></tr>
+        <tr><td>git merge origin/main</td><td>Apply fetched</td></tr>
+        <tr><td>git pull</td><td>fetch + merge <span class="tag tag-safe">safe</span></td></tr>
+        <tr><td>git pull origin main</td><td>Specific branch</td></tr>
+        <tr><td>git pull --rebase origin main</td><td>Linear history</td></tr>
+        <tr><td>git push origin main</td><td>Push to remote</td></tr>
+        <tr><td>git push -u origin main</td><td>Push + set upstream</td></tr>
+        <tr><td>git push</td><td>Push to upstream</td></tr>
+        <tr><td>git push --force</td><td>Force push <span class="tag tag-danger">DANGER</span></td></tr>
+        <tr><td>git push origin --delete &lt;b&gt;</td><td>Delete remote branch</td></tr>
+      </table>
+      <table style="margin-top:5px;background:#f8f8f8;border-radius:3px">
+        <tr style="background:#eee"><td style="color:#333;font-weight:bold">Command</td><td style="color:#333;font-family:Arial">Downloads</td><td style="color:#333;font-family:Arial">Merges</td></tr>
+        <tr><td>git fetch</td><td style="font-family:Arial">✅</td><td style="font-family:Arial">❌</td></tr>
+        <tr><td>git pull</td><td style="font-family:Arial">✅</td><td style="font-family:Arial">✅</td></tr>
+        <tr><td>git remote update</td><td style="font-family:Arial">✅ (all)</td><td style="font-family:Arial">❌</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-green">💾 Stash &amp; Clean</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git stash</td><td>Save uncommitted work</td></tr>
+        <tr><td>git stash list</td><td>View all stashes</td></tr>
+        <tr><td>git stash apply</td><td>Apply latest (keep)</td></tr>
+        <tr><td>git stash pop</td><td>Apply + remove</td></tr>
+        <tr><td>git stash drop stash@{0}</td><td>Delete one stash</td></tr>
+        <tr><td>git stash clear</td><td>Delete all stashes</td></tr>
+        <tr><td>git stash show -p stash@{0}</td><td>Preview stash</td></tr>
+        <tr><td>git clean -n</td><td>Dry run (preview)</td></tr>
+        <tr><td>git clean -f</td><td>Remove untracked files</td></tr>
+        <tr><td>git clean -fd</td><td>Remove files + dirs <span class="tag tag-danger">!</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-teal">🔄 PR Review</div>
+    <div class="block-body">
+      <table>
+        <tr><td>git fetch origin pull/42/head:pr-42</td><td>Fetch PR #42</td></tr>
+        <tr><td>git checkout pr-42</td><td>Switch to PR branch</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- COL 4 -->
+<div class="col">
+
+  <div class="block">
+    <div class="block-header bh-orange">↩ Undo — Complete Guide</div>
+    <div class="block-body">
+      <table>
+        <tr><td colspan="2" style="font-family:Arial;font-size:9px;font-weight:700;color:#666;padding-bottom:2px">File-Level (safe, no history change)</td></tr>
+        <tr><td>git restore file.py</td><td>Discard working changes <span class="tag tag-danger">irreversible</span></td></tr>
+        <tr><td>git restore --staged file.py</td><td>Unstage, keep edits <span class="tag tag-safe">safe</span></td></tr>
+        <tr><td>git restore --source=HEAD --staged --worktree file.py</td><td>Full reset one file</td></tr>
+        <tr><td colspan="2" style="font-family:Arial;font-size:9px;font-weight:700;color:#666;padding:4px 0 2px">Commit-Level (local unpushed)</td></tr>
+        <tr><td>git reset --soft HEAD~1</td><td>Undo commit, keep staged <span class="tag tag-local">local</span></td></tr>
+        <tr><td>git reset --mixed HEAD~1</td><td>Undo commit, keep unstaged <span class="tag tag-local">local</span></td></tr>
+        <tr><td>git reset --hard HEAD~1</td><td>Undo commit + delete changes <span class="tag tag-danger">DANGER</span></td></tr>
+        <tr><td>git reset &lt;commit-id&gt;</td><td>Reset HEAD to commit</td></tr>
+        <tr><td colspan="2" style="font-family:Arial;font-size:9px;font-weight:700;color:#666;padding:4px 0 2px">Shared History (safe)</td></tr>
+        <tr><td>git revert HEAD</td><td>Undo last commit <span class="tag tag-safe">safe</span></td></tr>
+        <tr><td>git revert &lt;id&gt;</td><td>Undo any commit <span class="tag tag-safe">safe</span></td></tr>
+        <tr><td>git revert --no-commit &lt;id&gt;</td><td>Revert, stage only</td></tr>
+      </table>
+      <div class="note red" style="margin-top:4px">
+        <strong>Rule:</strong> restore = file changes only · reset = local history · revert = shared-safe
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-blue">🎬 Key Scenarios</div>
+    <div class="block-body">
+
+      <div class="scenario-block">
+        <div class="title">🆕 New project to GitHub</div>
+        <code>git init && git add . && git commit -m "init"
+git branch -M main
+git remote add origin &lt;url&gt;
+git push -u origin main</code>
+      </div>
+
+      <div class="scenario-block">
+        <div class="title">🌿 Start feature branch</div>
+        <code>git switch main && git pull
+git switch -c feature/login-page</code>
+      </div>
+
+      <div class="scenario-block">
+        <div class="title">🚑 Hotfix mid-feature (stash)</div>
+        <code>git stash              <span class="cm"># save work</span>
+git switch main && git pull
+<span class="cm"># fix bug, commit, push</span>
+git switch feature/x && git stash pop</code>
+      </div>
+
+      <div class="scenario-block">
+        <div class="title">🔁 Undo a pushed bad commit</div>
+        <code>git log --oneline      <span class="cm"># find hash</span>
+git revert &lt;hash&gt; && git push</code>
+      </div>
+
+      <div class="scenario-block">
+        <div class="title">🔀 Sync branch with main</div>
+        <code><span class="cm"># Merge (preserve history)</span>
+git switch main && git pull
+git switch feature/x && git merge main
+<span class="cm"># Rebase (linear history)</span>
+git fetch origin && git rebase origin/main</code>
+      </div>
+
+      <div class="scenario-block">
+        <div class="title">✅ Merge feature to main &amp; clean up</div>
+        <code>git switch main && git pull
+git merge --no-ff feature/login-page
+git push && git branch -d feature/login-page
+git push origin --delete feature/login-page</code>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="block">
+    <div class="block-header bh-dark">📋 Workflow Types</div>
+    <div class="block-body">
+      <table>
+        <tr><td style="font-weight:700">Git Flow</td><td>main + develop + feature/release/hotfix — large teams</td></tr>
+        <tr><td style="font-weight:700">GitHub Flow</td><td>main + feature branches — continuous deploy, simple</td></tr>
+        <tr><td style="font-weight:700">Trunk-Based</td><td>Short-lived branches off main — CI/CD, experienced teams</td></tr>
+      </table>
+      <div class="note" style="margin-top:4px">
+        <strong>3 Git States:</strong> Working Dir → Staging Area → Local Repo (.git) → Remote<br>
+        <strong>VS Code:</strong> Cmd/Ctrl+Shift+P = Command Palette · Ctrl+` = Terminal · Bottom bar = branch sync
+      </div>
+    </div>
+  </div>
+
+</div><!-- /col 4 -->
+
+</div><!-- /grid -->
+</div><!-- /page -->
+</body>
+</html>

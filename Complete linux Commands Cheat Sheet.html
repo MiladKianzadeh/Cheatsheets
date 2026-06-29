@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Command Reference</title>
+<style>
+  /* ── Tokens ──────────────────────────────────────────── */
+  :root {
+    --bg:        #0d1117;
+    --surface:   #161b22;
+    --border:    #21262d;
+    --muted:     #8b949e;
+    --text:      #c9d1d9;
+    --bright:    #e6edf3;
+    --accent:    #58a6ff;
+    --green:     #3fb950;
+    --yellow:    #d29922;
+    --red:       #f85149;
+    --purple:    #bc8cff;
+    --orange:    #ffa657;
+    --teal:      #39d353;
+    --prompt:    #238636;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, monospace;
+    --font-ui:   'Inter', system-ui, -apple-system, sans-serif;
+    --sidebar-w: 240px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ─────────────────────────────────────────── */
+  #sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+  #sidebar-header {
+    padding: 18px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+  }
+  #sidebar-header .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  #sidebar-header .logo-icon {
+    width: 28px; height: 28px;
+    background: var(--prompt);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #fff;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  #sidebar-header .logo-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bright);
+    letter-spacing: 0.02em;
+  }
+  #sidebar-header .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  #search {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+    transition: border-color .15s;
+  }
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--muted); }
+
+  #nav {
+    padding: 8px 0 16px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .nav-section {
+    padding: 6px 16px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    font-size: 12px;
+    color: var(--text);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all .12s;
+    cursor: pointer;
+  }
+  .nav-link:hover { color: var(--bright); background: rgba(255,255,255,.04); }
+  .nav-link.active { color: var(--accent); border-left-color: var(--accent); background: rgba(88,166,255,.07); }
+  .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── Main ────────────────────────────────────────────── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    max-width: 1100px;
+    padding: 0 32px 80px;
+  }
+
+  /* ── Hero ────────────────────────────────────────────── */
+  #hero {
+    padding: 48px 0 36px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--bright);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+  }
+  .hero-title span { color: var(--green); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 560px;
+  }
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .hero-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ── Sections ────────────────────────────────────────── */
+  .section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+  }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--bright);
+    letter-spacing: -0.01em;
+  }
+  .section-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Command grid ────────────────────────────────────── */
+  .cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 10px;
+  }
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .cmd-card:hover { border-color: #30363d; }
+  .cmd-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(0,0,0,.25);
+    border-bottom: 1px solid var(--border);
+  }
+  .cmd-prompt {
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+  .cmd-code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    word-break: break-all;
+    flex: 1;
+  }
+  .cmd-copy {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 2px 4px;
+    border-radius: 3px;
+    transition: all .12s;
+    flex-shrink: 0;
+  }
+  .cmd-copy:hover { color: var(--bright); background: rgba(255,255,255,.08); }
+  .cmd-desc {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .cmd-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 0 12px 8px;
+  }
+  .cmd-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--muted);
+    background: rgba(255,255,255,.05);
+  }
+
+  /* ── Subsection headers ──────────────────────────────── */
+  .subsection {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 20px 0 10px;
+    padding-left: 2px;
+    border-left: 2px solid var(--border);
+    padding-left: 8px;
+  }
+
+  /* ── Color palettes per section ──────────────────────── */
+  .c-user   { background: rgba(188,140,255,.12); color: var(--purple); }
+  .c-file   { background: rgba(63,185,80,.12);   color: var(--green); }
+  .c-perm   { background: rgba(210,153,34,.12);  color: var(--yellow); }
+  .c-text   { background: rgba(88,166,255,.12);  color: var(--accent); }
+  .c-proc   { background: rgba(248,81,73,.12);   color: var(--red); }
+  .c-disk   { background: rgba(255,166,87,.12);  color: var(--orange); }
+  .c-net    { background: rgba(57,211,83,.12);   color: var(--teal); }
+  .c-ssh    { background: rgba(88,166,255,.12);  color: var(--accent); }
+  .c-svc    { background: rgba(188,140,255,.12); color: var(--purple); }
+  .c-sel    { background: rgba(248,81,73,.12);   color: var(--red); }
+  .c-log    { background: rgba(210,153,34,.12);  color: var(--yellow); }
+  .c-cron   { background: rgba(63,185,80,.12);   color: var(--green); }
+  .c-arch   { background: rgba(255,166,87,.12);  color: var(--orange); }
+  .c-kern   { background: rgba(57,211,83,.12);   color: var(--teal); }
+  .c-shell  { background: rgba(88,166,255,.12);  color: var(--accent); }
+  .c-bkp    { background: rgba(188,140,255,.12); color: var(--purple); }
+  .c-nfs    { background: rgba(248,81,73,.12);   color: var(--red); }
+
+  /* ── Search highlight ────────────────────────────────── */
+  .hidden { display: none !important; }
+  mark { background: rgba(210,153,34,.35); color: var(--bright); border-radius: 2px; padding: 0 1px; }
+
+  /* ── Scrollbar ───────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── Toast ───────────────────────────────────────────── */
+  #toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--green);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .2s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 768px) {
+    #sidebar { width: 100%; height: auto; position: relative; }
+    #main { margin-left: 0; padding: 0 16px 60px; }
+    body { flex-direction: column; }
+    .cmd-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">$_</div>
+      <div>
+        <div class="logo-text">Linux Reference</div>
+        <div class="logo-sub">sysadmin · network · devops</div>
+      </div>
+    </div>
+    <input id="search" type="text" placeholder="Search commands…" autocomplete="off">
+  </div>
+  <div id="nav">
+    <div class="nav-section">Core</div>
+    <a class="nav-link" href="#user"><span class="nav-dot" style="background:var(--purple)"></span>User & Group Mgmt</a>
+    <a class="nav-link" href="#file"><span class="nav-dot" style="background:var(--green)"></span>File & Directory</a>
+    <a class="nav-link" href="#perm"><span class="nav-dot" style="background:var(--yellow)"></span>Permissions & Ownership</a>
+    <a class="nav-link" href="#text"><span class="nav-dot" style="background:var(--accent)"></span>Text Processing</a>
+    <a class="nav-link" href="#proc"><span class="nav-dot" style="background:var(--red)"></span>Process Management</a>
+    <div class="nav-section">Storage</div>
+    <a class="nav-link" href="#disk"><span class="nav-dot" style="background:var(--orange)"></span>Disk & Storage (LVM)</a>
+    <div class="nav-section">Network</div>
+    <a class="nav-link" href="#net"><span class="nav-dot" style="background:var(--teal)"></span>Networking</a>
+    <a class="nav-link" href="#ssh"><span class="nav-dot" style="background:var(--accent)"></span>SSH & Remote Access</a>
+    <div class="nav-section">Services</div>
+    <a class="nav-link" href="#svc"><span class="nav-dot" style="background:var(--purple)"></span>systemd / Services</a>
+    <a class="nav-link" href="#sel"><span class="nav-dot" style="background:var(--red)"></span>SELinux</a>
+    <div class="nav-section">Monitoring</div>
+    <a class="nav-link" href="#log"><span class="nav-dot" style="background:var(--yellow)"></span>Log Management</a>
+    <a class="nav-link" href="#cron"><span class="nav-dot" style="background:var(--green)"></span>Cron & Scheduling</a>
+    <div class="nav-section">Advanced</div>
+    <a class="nav-link" href="#arch"><span class="nav-dot" style="background:var(--orange)"></span>Archive & Compression</a>
+    <a class="nav-link" href="#kern"><span class="nav-dot" style="background:var(--teal)"></span>Kernel & System</a>
+    <a class="nav-link" href="#shell"><span class="nav-dot" style="background:var(--accent)"></span>Shell Scripting</a>
+    <a class="nav-link" href="#bkp"><span class="nav-dot" style="background:var(--purple)"></span>Backup & Recovery</a>
+    <a class="nav-link" href="#nfs"><span class="nav-dot" style="background:var(--red)"></span>NFS Administration</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- HERO -->
+  <div id="hero">
+    <div class="hero-eyebrow">$ man linux</div>
+    <h1 class="hero-title">Linux Command<br><span>Reference</span></h1>
+    <p class="hero-sub">A complete sysadmin field guide — basic operations, network troubleshooting, and system diagnostics in one searchable reference.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">RHEL / CentOS</span>
+      <span class="hero-tag">Ubuntu / Debian</span>
+      <span class="hero-tag">systemd</span>
+      <span class="hero-tag">LVM</span>
+      <span class="hero-tag">SELinux</span>
+      <span class="hero-tag">nmap</span>
+      <span class="hero-tag">tcpdump</span>
+      <span class="hero-tag">firewalld</span>
+    </div>
+  </div>
+
+  <!-- ═══════════ 1. USER & GROUP ═══════════ -->
+  <section class="section" id="user">
+    <div class="section-header">
+      <div class="section-icon c-user">👤</div>
+      <div>
+        <div class="section-title">User & Group Management</div>
+        <div class="section-desc">Create, modify, delete users and groups; manage passwords and sudo access</div>
+      </div>
+    </div>
+    <div class="subsection">Users</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">useradd -m -s /bin/bash username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a new user with home directory and bash shell</div><div class="cmd-tags"><span class="cmd-tag">-m home</span><span class="cmd-tag">-s shell</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">usermod -aG sudo username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Add existing user to the sudo group</div><div class="cmd-tags"><span class="cmd-tag">-a append</span><span class="cmd-tag">-G group</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">userdel -r username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Delete user and remove their home directory</div><div class="cmd-tags"><span class="cmd-tag">-r remove home</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">passwd username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set or change a user's password</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">passwd -l / -u username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Lock or unlock a user account</div><div class="cmd-tags"><span class="cmd-tag">-l lock</span><span class="cmd-tag">-u unlock</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chage -l username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display password aging information for a user</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chage -M 90 -W 7 username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set password max age to 90 days, warn 7 days before expiry</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">id username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show UID, GID, and all group memberships of a user</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">who / w / last</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show logged-in users; w adds resource usage; last shows login history</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">getent passwd username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Lookup user from /etc/passwd or LDAP/NIS sources</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">su - username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Switch to another user with a full login shell</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sudo -u otheruser command</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run a command as a different user via sudo</div></div>
+    </div>
+    <div class="subsection">Groups</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">groupadd devteam</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a new group named devteam</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">groupdel devteam</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Delete a group (users are not deleted)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">groups username</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all groups a user belongs to</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">gpasswd -a user group</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Add a user to a group using gpasswd</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">visudo</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Safely edit /etc/sudoers with syntax checking</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 2. FILE & DIRECTORY ═══════════ -->
+  <section class="section" id="file">
+    <div class="section-header">
+      <div class="section-icon c-file">📁</div>
+      <div>
+        <div class="section-title">File & Directory Management</div>
+        <div class="section-desc">Navigate, create, copy, move, search, and inspect files and directories</div>
+      </div>
+    </div>
+    <div class="subsection">Navigation & Listing</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ls -lah --color=auto</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List files with details, hidden files, and human-readable sizes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">pwd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Print current working directory</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tree -L 2 /etc</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display directory tree 2 levels deep</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">du -sh /var/log/*</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show disk usage of each item in /var/log</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">df -hT</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show filesystem disk usage with types, human-readable</div></div>
+    </div>
+    <div class="subsection">Create / Copy / Move / Delete</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">mkdir -p /opt/app/config</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create directory and all parent directories as needed</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">cp -av src/ dest/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Copy recursively with verbose output and preserve attributes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">mv -i file.txt /backup/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Move file, prompting before overwriting destination</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">rm -rf /tmp/old_dir</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Recursively and forcibly remove directory (use with caution)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">touch file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create empty file or update file timestamp</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ln -s /path/to/target linkname</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a symbolic link to a file or directory</div></div>
+    </div>
+    <div class="subsection">Find & Locate</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">find / -name "*.conf" -type f</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Find all .conf files anywhere on the filesystem</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">find /home -user alice -mtime -7</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Find files owned by alice modified in the last 7 days</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">find / -perm /4000 -type f</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Find all SUID bit set files — important for security auditing</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">locate filename</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Fast file search using mlocate database (run updatedb first)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">which / whereis command</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Find location of a command binary and man pages</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">file /bin/bash</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Determine the type of a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">apropos "copy files"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Search man page descriptions by keyword — find commands when you know what you want to do but not the command name</div><div class="cmd-tags"><span class="cmd-tag">= man -k</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">apropos -s 8 "network"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Search man page descriptions limited to section 8 (sysadmin commands) only</div><div class="cmd-tags"><span class="cmd-tag">1=cmds</span><span class="cmd-tag">5=files</span><span class="cmd-tag">8=sysadmin</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">apropos -e "passwd"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Exact keyword match — avoids loose partial matches when the term is common</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mandb</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Rebuild the man page index database — run this if apropos returns "nothing appropriate"</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">man -k "^ls"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Same as apropos; regex anchoring to find commands starting with "ls"</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3. PERMISSIONS ═══════════ -->
+  <section class="section" id="perm">
+    <div class="section-header">
+      <div class="section-icon c-perm">🔐</div>
+      <div>
+        <div class="section-title">File Permissions & Ownership</div>
+        <div class="section-desc">chmod, chown, ACLs, umask, and special permission bits</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chmod 755 script.sh</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set rwxr-xr-x permissions (owner full, others read+exec)</div><div class="cmd-tags"><span class="cmd-tag">7=rwx</span><span class="cmd-tag">5=r-x</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chmod -R 644 /var/www/html</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Recursively set rw-r--r-- on all web files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chmod u+x,g-w file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Symbolic mode: add exec for owner, remove write for group</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">chown alice:devs file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Change file owner to alice and group to devs</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">chown -R www-data:www-data /srv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Recursively change ownership to web server user</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">umask 022</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set default permissions mask; new files get 644, dirs get 755</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chmod 4755 /usr/bin/prog</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set SUID bit — program runs as file owner, not caller</div><div class="cmd-tags"><span class="cmd-tag">SUID=4</span><span class="cmd-tag">SGID=2</span><span class="cmd-tag">sticky=1</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">chmod +t /tmp/shared</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Set sticky bit — only file owners can delete their own files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">getfacl file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display ACL (Access Control List) of a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">setfacl -m u:bob:rwx file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Grant bob rwx access via ACL without changing ownership</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsattr / chattr +i file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List/set extended attributes; +i makes file immutable</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">stat file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display full file metadata: size, inode, permissions, timestamps</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 4. TEXT PROCESSING ═══════════ -->
+  <section class="section" id="text">
+    <div class="section-header">
+      <div class="section-icon c-text">📝</div>
+      <div>
+        <div class="section-title">Text Processing</div>
+        <div class="section-desc">grep, awk, sed, cut, sort, uniq, tr, xargs and pipeline essentials</div>
+      </div>
+    </div>
+    <div class="subsection">grep</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">grep -rn "error" /var/log/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Recursive search with line numbers for "error" in all log files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">grep -i -E "fail|error|warn" syslog</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Case-insensitive extended regex OR match across terms</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">grep -v "^#" /etc/sshd_config</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show lines that are NOT comments (invert match)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">grep -c "FAILED" /var/log/auth.log</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Count occurrences of failed auth attempts</div></div>
+    </div>
+    <div class="subsection">awk</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">awk '{print $1, $4}' access.log</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Print 1st and 4th fields (IP and timestamp) from access log</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">awk -F: '{print $1}' /etc/passwd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all usernames from passwd file using : as delimiter</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">awk '$3 > 1000 {print $1}' /etc/passwd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Print usernames with UID greater than 1000 (non-system users)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">awk '{sum+=$5} END{print sum}' file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Sum values in column 5 of a file</div></div>
+    </div>
+    <div class="subsection">sed</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sed -i 's/old/new/g' file.conf</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Replace all occurrences of "old" with "new" in-place</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sed -n '5,20p' file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Print only lines 5 through 20 of a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sed '/^$/d' file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Delete all blank lines from a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sed -i.bak 's/foo/bar/' file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">In-place edit with automatic .bak backup copy</div></div>
+    </div>
+    <div class="subsection">Other tools</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">cut -d: -f1,3 /etc/passwd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Extract fields 1 and 3 from colon-delimited file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sort -k2 -n file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Sort file numerically by 2nd field</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sort | uniq -c | sort -rn</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Classic pipeline: count unique lines, show most frequent first</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tr 'a-z' 'A-Z' < file.txt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Translate lowercase to uppercase characters</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">wc -l /var/log/syslog</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Count lines in a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tee output.log | grep ERROR</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Write to file and also pipe to another command simultaneously</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">xargs -I{} rm -f {}</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Replace {} with each line of input and execute the command</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">diff file1 file2</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show line-by-line differences between two files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tail -f /var/log/syslog</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Follow a log file in real-time as it grows</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">head -n 20 / tail -n 50 file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show first 20 lines / last 50 lines of a file</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 5. PROCESS MANAGEMENT ═══════════ -->
+  <section class="section" id="proc">
+    <div class="section-header">
+      <div class="section-icon c-proc">⚙️</div>
+      <div>
+        <div class="section-title">Process Management</div>
+        <div class="section-desc">View, control, signal, and manage running processes</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ps aux | grep nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all processes and filter for nginx</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ps -ef --forest</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show all processes in a tree view showing parent-child relationships</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">top / htop</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Interactive real-time process viewer; htop has color and mouse support</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">kill -9 PID</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Force-kill a process by PID (SIGKILL); use -15 for graceful stop</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">killall -HUP nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Send SIGHUP to all nginx processes (typically reloads config)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">pkill -u alice</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Kill all processes owned by user alice</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nice -n 10 command</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Start a command with reduced CPU priority (niceness 10)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">renice -n -5 -p PID</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Increase priority of a running process (negative = higher priority)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsof -p PID</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all files opened by a specific process</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsof -i :443</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show which process is listening on port 443</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nohup command &amp; disown</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run command immune to hangup, background it, then detach from shell</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">jobs / fg / bg</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List background jobs; bring to foreground; send to background</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">strace -p PID</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Trace system calls made by a running process — useful for debugging</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">pgrep -la nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List PIDs and command names matching "nginx"</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 6. DISK & STORAGE ═══════════ -->
+  <section class="section" id="disk">
+    <div class="section-header">
+      <div class="section-icon c-disk">💾</div>
+      <div>
+        <div class="section-title">Disk & Storage (LVM, fdisk, fsck)</div>
+        <div class="section-desc">Partition, format, mount, check filesystems, and manage logical volumes</div>
+      </div>
+    </div>
+    <div class="subsection">Partitioning</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">fdisk -l</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all disk partitions and their sizes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">fdisk /dev/sdb</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Interactive partition editor for /dev/sdb</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">parted /dev/sdb print</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show partition table using GNU parted (GPT-aware)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mkfs.ext4 /dev/sdb1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Format partition as ext4 filesystem</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mkfs.xfs /dev/sdb2</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Format partition as XFS (preferred for RHEL/CentOS)</div></div>
+    </div>
+    <div class="subsection">Mount & /etc/fstab</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mount /dev/sdb1 /mnt/data</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Mount a partition to /mnt/data</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">umount /mnt/data</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Unmount a filesystem</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">blkid /dev/sdb1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display UUID and filesystem type for a device</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mount -a</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Mount all filesystems defined in /etc/fstab</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsblk -f</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show block devices with filesystem types and mount points</div></div>
+    </div>
+    <div class="subsection">Filesystem Check (fsck)</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">fsck -n /dev/sdb1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Check filesystem without making changes (dry-run)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">fsck -y /dev/sdb1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Auto-repair filesystem errors (device must be unmounted)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">xfs_repair /dev/sdb2</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Repair an XFS filesystem (must be unmounted)</div></div>
+    </div>
+    <div class="subsection">LVM (Logical Volume Manager)</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">pvcreate /dev/sdb</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Initialize a physical disk as an LVM physical volume</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">vgcreate datavg /dev/sdb /dev/sdc</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create volume group "datavg" from two physical volumes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">lvcreate -L 50G -n datalv datavg</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create 50GB logical volume "datalv" inside "datavg"</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">lvextend -L +20G /dev/datavg/datalv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Extend logical volume by 20GB</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">resize2fs /dev/datavg/datalv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Resize ext4 filesystem to fill the extended LV (xfs: use xfs_growfs)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">pvs / vgs / lvs</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display summary of physical volumes, volume groups, and logical volumes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">vgextend datavg /dev/sdd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Add a new physical volume to an existing volume group</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">lvremove /dev/datavg/datalv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Remove a logical volume (data is lost — be certain)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 7. NETWORKING ═══════════ -->
+  <section class="section" id="net">
+    <div class="section-header">
+      <div class="section-icon c-net">🌐</div>
+      <div>
+        <div class="section-title">Networking (nmap, tcpdump, firewalld)</div>
+        <div class="section-desc">Interface config, routing, diagnostics, packet capture, and firewall management</div>
+      </div>
+    </div>
+    <div class="subsection">Basic Troubleshooting</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ip addr show</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show all network interfaces and their IP addresses</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ip route show</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display the routing table</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ping -c 4 8.8.8.8</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Send 4 ICMP echo requests to test connectivity</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">traceroute 8.8.8.8</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Trace the network path to a destination, hop by hop</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">mtr 8.8.8.8</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Combined traceroute + ping with continuous live stats</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">dig +short google.com</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">DNS lookup showing only IP address result</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">dig google.com MX @8.8.8.8</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Query MX records using Google's DNS server</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nslookup / host domain.com</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Alternative DNS lookup tools</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ss -tulpn</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show all listening TCP/UDP sockets with process names and ports</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">netstat -an | grep ESTABLISHED</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show all currently established network connections</div></div>
+    </div>
+    <div class="subsection">Interface & Route Config</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">ip addr add 192.168.1.10/24 dev eth0</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Assign IP address to interface (temporary; lost on reboot)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">ip link set eth0 up / down</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Bring a network interface up or down</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">ip route add default via 192.168.1.1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Add a default gateway route</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">nmcli con show / nmtui</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">NetworkManager CLI and TUI tools for persistent network config</div></div>
+    </div>
+    <div class="subsection">nmap</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap -sV 192.168.1.0/24</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Scan entire subnet and detect service versions on open ports</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap -sU -p 53,161 host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">UDP scan for DNS (53) and SNMP (161) on a specific host</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap -O --osscan-guess host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Attempt OS detection with aggressive guessing</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap -p 22,80,443 --open subnet</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Scan specific ports and show only open ones across a subnet</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap -sn 192.168.1.0/24</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Ping sweep — discover live hosts without port scanning</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nmap --script vuln host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run vulnerability detection scripts against a host</div></div>
+    </div>
+    <div class="subsection">tcpdump</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">tcpdump -i eth0 -nn port 80</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Capture HTTP traffic on eth0 without name resolution</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">tcpdump -i any -w capture.pcap</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Capture all traffic on all interfaces and save to a pcap file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">tcpdump 'host 10.0.0.5 and tcp'</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Capture only TCP traffic to/from a specific host</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">tcpdump -r capture.pcap -nn</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Read and display a previously saved capture file</div></div>
+    </div>
+    <div class="subsection">firewalld</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --state</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Check if firewalld is running</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --list-all</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display all active rules for the current zone</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --permanent --add-service=https</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Permanently allow HTTPS through the firewall</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --permanent --add-port=8080/tcp</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Permanently open TCP port 8080</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --reload</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Apply permanent rule changes without dropping connections</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --zone=public --remove-port=23/tcp --permanent</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Permanently block Telnet (port 23)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 8. SSH ═══════════ -->
+  <section class="section" id="ssh">
+    <div class="section-header">
+      <div class="section-icon c-ssh">🔑</div>
+      <div>
+        <div class="section-title">SSH & Remote Access</div>
+        <div class="section-desc">Keys, tunnels, SCP, port forwarding, and hardening</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh -p 2222 user@host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Connect to a remote host on non-standard SSH port 2222</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh-keygen -t ed25519 -C "label"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Generate a modern Ed25519 SSH key pair</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh-copy-id user@host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Copy public key to remote host's authorized_keys file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">scp -r /local/dir user@host:/remote/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Securely copy a directory to a remote host</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">rsync -avz --progress src/ user@host:dst/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Sync directory to remote with compression and progress output</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh -L 8080:localhost:80 user@host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Local port forward: access remote port 80 via localhost:8080</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh -R 9090:localhost:3000 user@host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Reverse tunnel: expose local port 3000 on remote port 9090</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh -D 1080 user@host</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a SOCKS5 proxy on local port 1080 through the SSH tunnel</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh -J jumphost user@target</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">SSH through a jump/bastion host to reach a private target</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ssh-agent bash; ssh-add ~/.ssh/id_ed25519</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Start SSH agent and add a private key (enables key forwarding)</div></div>
+    </div>
+    <div class="subsection">sshd Hardening (/etc/ssh/sshd_config)</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">PermitRootLogin no</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Disable direct root SSH login — always use a regular user + sudo</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">PasswordAuthentication no</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Require key-based authentication, disable passwords</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">Port 2222</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Move SSH off default port 22 to reduce automated scans</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl reload sshd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Apply sshd_config changes without dropping current sessions</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 9. SYSTEMD ═══════════ -->
+  <section class="section" id="svc">
+    <div class="section-header">
+      <div class="section-icon c-svc">⚡</div>
+      <div>
+        <div class="section-title">systemd / Service Management</div>
+        <div class="section-desc">Control services, targets, timers, and examine journal logs</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl start|stop|restart nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Start, stop, or restart the nginx service</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl enable --now nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Enable service at boot AND start it immediately</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl disable nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Prevent service from starting at boot</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl status nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show service status, last 10 log lines, and PID info</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl list-units --type=service</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all loaded service units and their states</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl list-units --failed</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show only failed units — first thing to check after a boot issue</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl cat nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display the unit file contents for nginx</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl edit nginx</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a drop-in override for a unit file without editing the original</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl daemon-reload</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Reload systemd manager after modifying unit files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl get-default</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show the default boot target (e.g. graphical or multi-user)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl isolate rescue.target</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Switch to rescue mode for emergency single-user maintenance</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl -u nginx -f</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Follow live journal logs for the nginx service</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl -p err -S "1 hour ago"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show error-level journal entries from the past hour</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl -b -1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show logs from the previous boot</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 10. SELINUX ═══════════ -->
+  <section class="section" id="sel">
+    <div class="section-header">
+      <div class="section-icon c-sel">🛡️</div>
+      <div>
+        <div class="section-title">SELinux</div>
+        <div class="section-desc">Check modes, troubleshoot denials, manage contexts and policies</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">getenforce</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show current SELinux mode: Enforcing, Permissive, or Disabled</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">setenforce 0 / 1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Temporarily switch to Permissive (0) or Enforcing (1) mode</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sestatus -v</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show detailed SELinux status and policy version</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ls -Z /var/www/html</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show SELinux security contexts of files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ps -eZ | grep httpd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show SELinux context of running processes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">chcon -t httpd_sys_content_t /srv/web</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Change file context type to allow Apache to read it</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">restorecon -Rv /var/www/html</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Restore default SELinux contexts recursively (fixes most web issues)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">semanage fcontext -a -t sshd_key_t /etc/ssh/keys</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Persistently set SELinux context for a directory path</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">ausearch -m avc -ts recent</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Search audit log for recent AVC (denial) events</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">audit2why &lt; /var/log/audit/audit.log</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Explain why an AVC denial occurred in plain language</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">audit2allow -a -M mypolicy</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Generate a custom SELinux policy module from AVC denials</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">semanage boolean -l | grep httpd</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all SELinux booleans related to httpd</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">setsebool -P httpd_can_network_connect on</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Persistently allow Apache to make network connections</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 11. LOGS ═══════════ -->
+  <section class="section" id="log">
+    <div class="section-header">
+      <div class="section-icon c-log">📋</div>
+      <div>
+        <div class="section-title">Log Management & Monitoring</div>
+        <div class="section-desc">journald, rsyslog, logrotate, and real-time system monitoring</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl -xe</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show journal with explanations, jump to end — first stop for errors</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl --since "2024-01-01" --until "2024-01-02"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show journal entries in a specific date/time range</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">journalctl -k</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show only kernel messages (equivalent to dmesg)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">dmesg | tail -20</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show last 20 kernel ring buffer messages</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tail -f /var/log/auth.log</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Monitor authentication log in real-time (SSH logins, sudo)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">grep "Failed password" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -rn</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Find top IPs with failed SSH logins — quick brute-force check</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">vmstat 1 5</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show system performance stats every 1 second, 5 times</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">iostat -xz 1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show extended disk I/O statistics every second</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sar -u 1 5</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Report CPU utilization 5 times at 1-second intervals</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">free -h</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show memory and swap usage in human-readable format</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">logrotate -f /etc/logrotate.conf</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Force log rotation immediately (useful for testing)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 12. CRON ═══════════ -->
+  <section class="section" id="cron">
+    <div class="section-header">
+      <div class="section-icon c-cron">⏰</div>
+      <div>
+        <div class="section-title">Cron Jobs & Scheduling</div>
+        <div class="section-desc">crontab, at, and systemd timers for task scheduling</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">crontab -e</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Edit the current user's crontab in the default editor</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">crontab -l</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all cron jobs for the current user</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">crontab -u alice -l</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List cron jobs for a specific user (requires root)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">0 2 * * * /opt/backup.sh &gt;&gt; /var/log/backup.log 2>&amp;1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run backup script daily at 2:00 AM, log stdout and stderr</div><div class="cmd-tags"><span class="cmd-tag">min hr day mon dow</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">*/15 * * * * /usr/local/bin/check.sh</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run script every 15 minutes</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">@reboot /opt/startup.sh</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run a script once at system reboot</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">at now + 2 hours &lt;&lt;&lt; "command"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run a one-time command in 2 hours using the at scheduler</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">atq / atrm job_id</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List pending at jobs / remove a specific at job by ID</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">systemctl list-timers</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List all active systemd timers (modern cron alternative)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 13. ARCHIVE ═══════════ -->
+  <section class="section" id="arch">
+    <div class="section-header">
+      <div class="section-icon c-arch">📦</div>
+      <div>
+        <div class="section-title">Archive & Compression</div>
+        <div class="section-desc">tar, gzip, bzip2, xz, zip, and 7z operations</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tar -czvf archive.tar.gz /dir</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create gzip-compressed tarball of a directory</div><div class="cmd-tags"><span class="cmd-tag">c=create</span><span class="cmd-tag">z=gzip</span><span class="cmd-tag">v=verbose</span><span class="cmd-tag">f=file</span></div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tar -xzvf archive.tar.gz -C /opt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Extract tarball into /opt directory</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tar -cJvf archive.tar.xz /dir</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create xz-compressed tarball (best compression ratio)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tar -tvf archive.tar.gz</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List contents of a tarball without extracting</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">gzip / gunzip file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Compress or decompress a single file with gzip</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">zip -r archive.zip /dir</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a zip archive of a directory</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">unzip -l archive.zip</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List contents of a zip file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">7z a archive.7z /dir</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create 7z archive (highest compression; requires p7zip)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 14. KERNEL & SYSTEM ═══════════ -->
+  <section class="section" id="kern">
+    <div class="section-header">
+      <div class="section-icon c-kern">🔧</div>
+      <div>
+        <div class="section-title">Kernel & System</div>
+        <div class="section-desc">System info, kernel parameters, modules, and hardware inspection</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">uname -r</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show running kernel version</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">uname -a</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show all system info: kernel, hostname, arch, OS</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">cat /etc/os-release</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show Linux distribution name and version</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">uptime -p</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show how long the system has been running</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lscpu</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display CPU architecture, cores, threads, and speed</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsmem / lshw -short</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show memory info / brief hardware inventory</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lspci / lsusb</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List PCI devices and USB devices respectively</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">sysctl -a | grep vm.swappiness</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show current swappiness kernel parameter value</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">sysctl -w net.ipv4.ip_forward=1</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Enable IP forwarding at runtime (needed for routing/NAT)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">lsmod</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List currently loaded kernel modules</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">modprobe br_netfilter</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Load a kernel module (required for Kubernetes networking)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">modprobe -r module_name</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Remove / unload a kernel module</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">update-grub / grub2-mkconfig</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Regenerate GRUB2 configuration (Debian/RHEL variants)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 15. SHELL SCRIPTING ═══════════ -->
+  <section class="section" id="shell">
+    <div class="section-header">
+      <div class="section-icon c-shell">💻</div>
+      <div>
+        <div class="section-title">Shell Scripting Essentials</div>
+        <div class="section-desc">Variables, conditionals, loops, functions, and debugging patterns</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">#!/usr/bin/env bash</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Portable shebang — uses the first bash in PATH (preferred)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">set -euo pipefail</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Exit on error (-e), unbound vars (-u), pipe failures (-o pipefail)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">VAR="hello"; echo "${VAR:-default}"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Variable assignment; use default value if variable is unset</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">if [[ -f "$file" ]]; then ... fi</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Test if a file exists; use [[ ]] for safer bash conditionals</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">for f in /etc/*.conf; do echo "$f"; done</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Loop over all .conf files in /etc</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">while IFS= read -r line; do echo "$line"; done &lt; file</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Safely read a file line by line</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">case "$1" in start) ... ;; stop) ... ;; esac</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Case statement for script argument handling</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">myfunc() { local var="$1"; echo "$var"; }</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Define a function with a local variable</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">result=$(command)</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Capture command output into a variable</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">trap 'cleanup; exit 1' INT TERM ERR</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Run cleanup function on interrupt, terminate, or error signals</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">bash -n script.sh</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Check script for syntax errors without executing it</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">bash -x script.sh 2&gt;&amp;1 | head -50</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Execute script with debug trace; show first 50 lines of output</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">[ $? -eq 0 ] && echo OK || echo FAIL</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Check exit code of previous command and branch accordingly</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">printf '%s\n' "${array[@]}"</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Print each element of a bash array on its own line</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 16. BACKUP ═══════════ -->
+  <section class="section" id="bkp">
+    <div class="section-header">
+      <div class="section-icon c-bkp">💿</div>
+      <div>
+        <div class="section-title">Backup & Recovery</div>
+        <div class="section-desc">rsync, dd, dump/restore, and snapshot-based backup strategies</div>
+      </div>
+    </div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">rsync -aAXvz --delete src/ dest/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Mirror source to destination preserving ACLs, xattrs; delete removed files</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">rsync -avz --exclude='.git' src/ user@host:/backup/</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Sync to remote host excluding .git directories</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">dd if=/dev/sda of=/mnt/backup/sda.img bs=4M status=progress</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create raw disk image with progress display</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">dd if=/mnt/backup/sda.img of=/dev/sdb bs=4M</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Restore a raw disk image to another disk</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">dump -0uf /backup/root.dump /</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Full (level 0) dump of root filesystem to a file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">restore -rf /backup/root.dump</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Restore from a dump file</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">lvcreate -L1G -s -n snap /dev/vg/lv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create a 1GB LVM snapshot of a logical volume</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">tar -czvf backup-$(date +%F).tar.gz /data</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Create timestamped tarball — good for daily cron backups</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">find /backup -name "*.tar.gz" -mtime +30 -delete</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Delete backup tarballs older than 30 days (retention policy)</div></div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 17. NFS ═══════════ -->
+  <section class="section" id="nfs">
+    <div class="section-header">
+      <div class="section-icon c-nfs">🗄️</div>
+      <div>
+        <div class="section-title">NFS Administration</div>
+        <div class="section-desc">Server setup, exports, client mounts, and troubleshooting NFS shares</div>
+      </div>
+    </div>
+    <div class="subsection">NFS Server</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">dnf install nfs-utils / apt install nfs-kernel-server</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Install NFS server packages (RHEL/Debian variants)</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">systemctl enable --now nfs-server</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Enable and start the NFS server service</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">/data/share 192.168.1.0/24(rw,sync,no_root_squash)</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">/etc/exports entry: share /data/share with subnet, read-write, sync</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">exportfs -arv</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Re-export all shares from /etc/exports with verbose output</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">exportfs -v</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Display currently exported NFS shares and their options</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">firewall-cmd --permanent --add-service=nfs &amp;&amp; firewall-cmd --reload</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Open firewall for NFS service</div></div>
+    </div>
+    <div class="subsection">NFS Client</div>
+    <div class="cmd-grid">
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">showmount -e nfs-server-ip</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List available NFS exports from a server</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mount -t nfs4 nfsserver:/data/share /mnt/nfs</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Mount an NFS4 share to local directory</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nfsserver:/data/share /mnt/nfs nfs4 defaults,_netdev 0 0</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">/etc/fstab entry for persistent NFS mount with network dependency</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">#</span><span class="cmd-code">mount -t nfs4 -o ro,soft,timeo=30 server:/share /mnt</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Mount read-only with soft mount and 30s timeout</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">nfsstat -c / -s</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">Show NFS client (-c) or server (-s) statistics</div></div>
+      <div class="cmd-card"><div class="cmd-bar"><span class="cmd-prompt">$</span><span class="cmd-code">rpcinfo -p nfsserver</span><button class="cmd-copy" onclick="copy(this)">⎘</button></div><div class="cmd-desc">List RPC services registered on NFS server (troubleshooting)</div></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast">Copied to clipboard ✓</div>
+
+<script>
+// Copy to clipboard
+function copy(btn) {
+  const code = btn.parentElement.querySelector('.cmd-code').textContent;
+  navigator.clipboard.writeText(code).then(() => {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  });
+}
+
+// Search
+const search = document.getElementById('search');
+search.addEventListener('input', () => {
+  const q = search.value.toLowerCase().trim();
+  document.querySelectorAll('.section').forEach(sec => {
+    let secVisible = false;
+    sec.querySelectorAll('.cmd-card').forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if (!q || text.includes(q)) {
+        card.classList.remove('hidden');
+        secVisible = true;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+    sec.querySelectorAll('.subsection').forEach(sub => {
+      const next = sub.nextElementSibling;
+      const grid = next && next.classList.contains('cmd-grid') ? next : null;
+      if (grid) {
+        const anyVisible = Array.from(grid.querySelectorAll('.cmd-card')).some(c => !c.classList.contains('hidden'));
+        sub.classList.toggle('hidden', !anyVisible);
+      }
+    });
+    sec.classList.toggle('hidden', !q ? false : !secVisible);
+  });
+});
+
+// Active nav link on scroll
+const sections = document.querySelectorAll('.section');
+const links = document.querySelectorAll('.nav-link');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.nav-link[href="#${e.target.id}"]`);
+      if (active) {
+        active.classList.add('active');
+        active.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
